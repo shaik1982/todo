@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>רשימת משימות</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>רשימת משימות</h1>
+
+    <form id="new-form" class="new-form" autocomplete="off">
+      <input id="new-input" type="text" placeholder="מה צריך לעשות?" aria-label="משימה חדשה" maxlength="200">
+      <button type="submit">הוספה</button>
+    </form>
+
+    <nav id="filters" class="filters" aria-label="סינון משימות">
+      <button type="button" data-filter="all">הכול</button>
+      <button type="button" data-filter="active">פעילות</button>
+      <button type="button" data-filter="completed">שבוצעו</button>
+    </nav>
+
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty"></p>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
