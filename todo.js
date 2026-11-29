@@ -4,7 +4,7 @@
 export const FILTERS = Object.freeze(['all', 'active', 'completed']);
 
 export function addTodo(todos, text, id, createdAt) {
-  const clean = normalizeText(text);
+  const clean = typeof text === 'string' ? text.trim() : '';
   if (!clean) return todos;
   return [...todos, { id, text: clean, done: false, createdAt }];
 }
@@ -13,22 +13,8 @@ export function toggleTodo(todos, id) {
   return todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
 }
 
-export function editTodo(todos, id, text) {
-  const clean = normalizeText(text);
-  if (!clean) return todos;
-  return todos.map((t) => (t.id === id ? { ...t, text: clean } : t));
-}
-
 export function deleteTodo(todos, id) {
   return todos.filter((t) => t.id !== id);
-}
-
-export function clearCompleted(todos) {
-  return todos.filter((t) => !t.done);
-}
-
-export function setAllDone(todos, done) {
-  return todos.map((t) => (t.done === done ? t : { ...t, done }));
 }
 
 export function filterTodos(todos, filter) {
@@ -37,12 +23,8 @@ export function filterTodos(todos, filter) {
   return todos;
 }
 
-export function countActive(todos) {
-  return todos.reduce((n, t) => (t.done ? n : n + 1), 0);
-}
-
-// Turns stored JSON into a valid todo list. Bad input gives an empty list;
-// malformed items are dropped.
+// Turns stored JSON into a valid todo list. Missing, corrupt or non-array
+// input gives an empty list; malformed items are dropped.
 export function parseTodos(json) {
   if (typeof json !== 'string') return [];
   let data;
@@ -52,15 +34,13 @@ export function parseTodos(json) {
     return [];
   }
   if (!Array.isArray(data)) return [];
-  return data.filter(isValidTodo).map(({ id, text, done, createdAt }) => ({ id, text, done, createdAt }));
+  return data
+    .filter(isValidTodo)
+    .map(({ id, text, done, createdAt }) => ({ id, text, done, createdAt }));
 }
 
 export function serializeTodos(todos) {
   return JSON.stringify(todos);
-}
-
-function normalizeText(text) {
-  return typeof text === 'string' ? text.trim() : '';
 }
 
 function isValidTodo(t) {

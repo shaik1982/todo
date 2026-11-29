@@ -39,15 +39,9 @@ body {
 
 h1 { font-size: 1.75rem; margin: 0 0 16px; }
 
-button {
-  font: inherit;
-  cursor: pointer;
-}
+button { font: inherit; cursor: pointer; }
 
-.new-form {
-  display: flex;
-  gap: 8px;
-}
+.new-form { display: flex; gap: 8px; }
 
 .new-form input {
   flex: 1;
@@ -68,23 +62,14 @@ button {
   color: var(--accent-text);
 }
 
-.toolbar {
+.filters {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
   margin: 16px 0 8px;
 }
 
-.toolbar[hidden], .footer[hidden] { display: none; }
-
-.toggle-all { color: var(--muted); display: flex; gap: 6px; align-items: center; }
-
-.filters { display: flex; gap: 4px; }
-
 .filters button {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: none;
@@ -119,59 +104,34 @@ button {
 
 .item:last-child { border-bottom: 0; }
 
-.item input[type="checkbox"] { width: 18px; height: 18px; flex: none; }
-
-.item .text {
+.item label {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
-  cursor: text;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
 }
+
+.item input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; }
+
+.item .text { overflow-wrap: anywhere; }
 
 .item.done .text { color: var(--muted); text-decoration: line-through; }
-
-.item .edit {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 8px;
-  font: inherit;
-  color: inherit;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-}
 
 .item .delete {
   flex: none;
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   line-height: 1;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 6px;
 }
 
-.item .delete:hover, .item .delete:focus-visible { color: var(--danger); }
+.item .delete:hover,
+.item .delete:focus-visible { color: var(--danger); }
 
 .empty { color: var(--muted); text-align: center; margin: 24px 0; }
 .empty:empty { display: none; }
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.link {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  padding: 0;
-}
-
-.link:hover { color: var(--text); text-decoration: underline; }
-.link:disabled { visibility: hidden; }
