@@ -61,6 +61,16 @@ node <skill-dir>/scripts/smoke_test.cjs http://localhost:8000/
 ```
 It checks, at phone width: empty-state message, add (and whitespace rejected), toggle strike-through, all three filters, delete, todos and filter surviving reload, no horizontal scroll, corrupt storage recovery, and no console errors. It relies on the template's selectors (`#new-input`, `.item`, `.text`, `.check`, `.delete`, `[data-filter]`, `#empty`) and the storage key `todo-app:todos`; if you rename them or drop a feature, edit the script to match. Stop the server afterwards.
 
+### Control panel (optional)
+For users who prefer buttons over commands, the skill ships a local dashboard: `scripts/dashboard.mjs` + `scripts/dashboard.html` (Hebrew RTL, no dependencies). Run it from the project folder:
+```bash
+node <skill-dir>/scripts/dashboard.mjs
+```
+and open http://localhost:4321 (`--port` and `--dir` are optional). It has buttons for: run all checks, unit tests, browser smoke test, open the app (served at `/app/`), git status, commit with a message, and push (asks for confirmation). Results show as status cards plus a history with full output, saved in the browser, and "download report" saves a Markdown report.
+- It listens on 127.0.0.1 only, runs a fixed list of actions without a shell, and rejects requests from other origins.
+- The browser smoke test needs Playwright. On a user's own computer, install it without touching `package.json`: `npm install --no-save playwright` then `npx playwright install chromium`, and keep `node_modules/` in `.gitignore`.
+- In a cloud session the user can't open localhost, so run the checks yourself and report instead.
+
 ### 5. Commit and share
 - Commit with a message that says what changed. If nothing changed since the last commit, say so instead of making an empty commit.
 - Pushing to GitHub: the user creates an empty repository and gives you its URL. Add it as a remote and push `main` (`git branch -M main` first if the branch is `master`). In a Claude Code cloud session, attach the repo with the repository tool before pushing — the container is deleted after inactivity, so unpushed work is lost.

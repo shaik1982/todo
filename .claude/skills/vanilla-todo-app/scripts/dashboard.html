@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח בקרה</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1f2328; --muted: #6b7280; --border: #e3e5e8;
+    --accent: #2563eb; --accent-text: #fff; --ok: #15803d; --ok-bg: #dcfce7; --bad: #b91c1c; --bad-bg: #fee2e2;
+    --run: #a16207; --run-bg: #fef3c7; --code-bg: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317; --card: #1b1e24; --text: #e6e8eb; --muted: #9aa1ab; --border: #2c3038;
+      --accent: #3b82f6; --ok: #4ade80; --ok-bg: #14301f; --bad: #f87171; --bad-bg: #3a1717;
+      --run: #fbbf24; --run-bg: #3a2c0b; --code-bg: #0d0f12;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 860px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 4px 0 24px; font-size: .9rem; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn {
+    font: inherit; cursor: pointer; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button:disabled { opacity: .5; cursor: progress; }
+  input[type=text] { flex: 1; min-width: 180px; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: inherit; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .card .label { color: var(--muted); font-size: .85rem; }
+  .card .value { font-weight: 600; margin-top: 2px; }
+  .card .when { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .bad { color: var(--bad); background: var(--bad-bg); }
+  .running { color: var(--run); background: var(--run-bg); }
+  .idle { color: var(--muted); background: var(--bg); }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { border-top: 1px solid var(--border); padding: 8px 0; }
+  .log li:first-child { border-top: 0; }
+  .log summary { cursor: pointer; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .log .meta { color: var(--muted); font-size: .82rem; }
+  pre { direction: ltr; text-align: left; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin: 8px 0 0; max-height: 320px; overflow: auto; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .head h2 { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>לוח בקרה: <span id="project">…</span></h1>
+  <p class="sub" id="info"></p>
+
+  <section>
+    <h2>בדיקות</h2>
+    <div class="row">
+      <button class="primary" data-run="all">▶ הרץ את כל הבדיקות</button>
+      <button data-run="unit">בדיקות יחידה</button>
+      <button data-run="smoke">בדיקה בדפדפן</button>
+      <a class="btn" href="/app/" target="_blank" rel="noopener">פתח את האפליקציה ↗</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Git</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button data-run="status">מצב git</button>
+      <button data-run="push">דחיפה ל-GitHub</button>
+    </div>
+    <form id="commit-form" class="row">
+      <input id="commit-msg" type="text" placeholder="הודעת commit, למשל: Add edit feature" aria-label="הודעת commit" dir="auto">
+      <button type="submit">Commit</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>דוח</h2>
+      <div class="row">
+        <button id="download">הורד דוח</button>
+        <button id="clear">נקה</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card" id="card-unit"><div class="label">בדיקות יחידה</div><div class="value"><span class="badge idle">לא רץ</span></div><div class="when"></div></div>
+      <div class="card" id="card-smoke"><div class="label">בדיקה בדפדפן</div><div class="value"><span class="badge idle">לא רץ</span></div><div class="when"></div></div>
+      <div class="card" id="card-status"><div class="label">Git</div><div class="value"><span class="badge idle">לא נבדק</span></div><div class="when"></div></div>
+    </div>
+    <h2 style="margin-top:16px">היסטוריה</h2>
+    <ul class="log" id="log"></ul>
+    <p class="empty" id="log-empty">עוד לא הורצה אף פעולה.</p>
+  </section>
+</main>
+
+<script>
+const NAMES = { unit: 'בדיקות יחידה', smoke: 'בדיקה בדפדפן', status: 'מצב git', commit: 'Commit', push: 'דחיפה ל-GitHub' };
+const HISTORY_KEY = 'todo-dashboard:history';
+let history = [];
+try { history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { history = []; }
+
+const $ = (s) => document.querySelector(s);
+const buttons = () => document.querySelectorAll('button[data-run], #commit-form button');
+
+function persist() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 50))); } catch {}
+}
+
+function time(iso) {
+  return new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function badge(state, text) {
+  const b = document.createElement('span');
+  b.className = 'badge ' + state;
+  b.textContent = text;
+  return b;
+}
+
+function setCard(action, state, text, at) {
+  const card = $('#card-' + action);
+  if (!card) return;
+  card.querySelector('.value').replaceChildren(badge(state, text));
+  card.querySelector('.when').textContent = at ? time(at) : '';
+}
+
+function renderLog() {
+  const log = $('#log');
+  log.replaceChildren(...history.map((r) => {
+    const li = document.createElement('li');
+    const d = document.createElement('details');
+    const s = document.createElement('summary');
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = `${time(r.at)} · ${(r.durationMs / 1000).toFixed(1)} שנ׳`;
+    const name = document.createElement('strong');
+    name.textContent = NAMES[r.action] || r.action;
+    const summary = document.createElement('span');
+    summary.textContent = r.summary;
+    s.append(badge(r.ok ? 'ok' : 'bad', r.ok ? 'הצליח' : 'נכשל'), name, summary, meta);
+    const pre = document.createElement('pre');
+    pre.textContent = r.output || '(אין פלט)';
+    d.append(s, pre);
+    li.append(d);
+    return li;
+  }));
+  $('#log-empty').hidden = history.length > 0;
+  for (const action of ['unit', 'smoke', 'status']) {
+    const last = history.find((r) => r.action === action);
+    if (last) setCard(action, last.ok ? (action === 'status' && !last.clean ? 'running' : 'ok') : 'bad', last.summary, last.at);
+  }
+}
+
+async function run(action, body = {}) {
+  setCard(action, 'running', 'רץ…');
+  let result;
+  try {
+    const res = await fetch('/api/run/' + action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    result = await res.json();
+  } catch (e) {
+    result = { ok: false, summary: 'אין חיבור לשרת. האם הוא עדיין רץ?', output: String(e) };
+  }
+  result.action = action;
+  result.at = result.at || new Date().toISOString();
+  result.durationMs = result.durationMs || 0;
+  history.unshift(result);
+  persist();
+  renderLog();
+  return result;
+}
+
+async function withLock(fn) {
+  buttons().forEach((b) => (b.disabled = true));
+  try { await fn(); } finally { buttons().forEach((b) => (b.disabled = false)); }
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-run]');
+  if (!btn) return;
+  const action = btn.dataset.run;
+  if (action === 'push' && !confirm('לדחוף את ה-commits ל-GitHub?')) return;
+  withLock(async () => {
+    if (action === 'all') {
+      await run('unit');
+      await run('smoke');
+      await run('status');
+    } else {
+      await run(action);
+      if (action === 'push') await run('status');
+    }
+  });
+});
+
+$('#commit-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const message = $('#commit-msg').value.trim();
+  if (!message) { $('#commit-msg').focus(); return; }
+  withLock(async () => {
+    const r = await run('commit', { message });
+    if (r.ok) $('#commit-msg').value = '';
+    await run('status');
+  });
+});
+
+$('#clear').addEventListener('click', () => {
+  history = [];
+  persist();
+  for (const a of ['unit', 'smoke', 'status']) setCard(a, 'idle', 'לא רץ');
+  renderLog();
+});
+
+$('#download').addEventListener('click', () => {
+  const project = $('#project').textContent;
+  const lines = [`# דוח: ${project}`, '', `נוצר: ${new Date().toLocaleString('he-IL')}`, ''];
+  for (const action of ['unit', 'smoke', 'status']) {
+    const last = history.find((r) => r.action === action);
+    lines.push(`- **${NAMES[action]}:** ${last ? `${last.ok ? '✅' : '❌'} ${last.summary} (${time(last.at)})` : 'לא רץ'}`);
+  }
+  lines.push('', '## היסטוריה', '');
+  for (const r of history) {
+    lines.push(`### ${r.ok ? '✅' : '❌'} ${NAMES[r.action] || r.action}: ${r.summary}`, `${time(r.at)} · ${(r.durationMs / 1000).toFixed(1)}s`, '', '```', r.output || '', '```', '');
+  }
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `report-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+fetch('/api/info').then((r) => r.json()).then((i) => {
+  $('#project').textContent = i.project;
+  const dir = document.createElement('bdi');
+  dir.textContent = i.dir;
+  $('#info').replaceChildren(dir, ` · Node ${i.node}`);
+  document.title = `לוח בקרה: ${i.project}`;
+}).catch(() => {});
+
+renderLog();
+</script>
+</body>
+</html>
